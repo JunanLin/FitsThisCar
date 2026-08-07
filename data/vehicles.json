@@ -1,0 +1,164 @@
+{
+  "$comment": [
+    "Cargo volumes are the manufacturer-published figures in cubic feet, which are",
+    "measured to SAE J1100 and are approximate. Except where an entry carries an",
+    "explicit `trunk` block, the linear cavity dimensions used by the estimator are",
+    "DERIVED from the cargo volume plus a body-style template — they are not",
+    "measured from the vehicle. Treat them as a good first approximation and use the",
+    "manual-override panel if you have a tape measure and the real numbers.",
+    "Generation year ranges are inclusive; `yearTo: null` means 'still current'.",
+    "Corrections are welcome: this file is the whole database."
+  ],
+  "vehicles": [
+    { "id": "toyota-camry-2018", "make": "Toyota", "model": "Camry", "yearFrom": 2018, "yearTo": 2024, "bodyStyle": "sedan", "cargoCuFt": 15.1 },
+    { "id": "toyota-camry-2025", "make": "Toyota", "model": "Camry", "yearFrom": 2025, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 15.1 },
+    { "id": "toyota-corolla-sedan-2020", "make": "Toyota", "model": "Corolla (sedan)", "yearFrom": 2020, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 13.1 },
+    { "id": "toyota-corolla-hatch-2019", "make": "Toyota", "model": "Corolla Hatchback", "yearFrom": 2019, "yearTo": null, "bodyStyle": "hatchback", "cargoCuFt": 17.8 },
+    { "id": "toyota-prius-2023", "make": "Toyota", "model": "Prius", "yearFrom": 2023, "yearTo": null, "bodyStyle": "hatchback", "cargoCuFt": 20.3 },
+    { "id": "toyota-rav4-2019", "make": "Toyota", "model": "RAV4", "yearFrom": 2019, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 37.6 },
+    { "id": "toyota-corolla-cross-2022", "make": "Toyota", "model": "Corolla Cross", "yearFrom": 2022, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 26.5 },
+    { "id": "toyota-highlander-2020", "make": "Toyota", "model": "Highlander", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 16.0, "cargoBasis": "behind third row" },
+    { "id": "toyota-4runner-2010", "make": "Toyota", "model": "4Runner", "yearFrom": 2010, "yearTo": 2024, "bodyStyle": "suv-compact", "cargoCuFt": 47.2, "cargoBasis": "behind second row" },
+    { "id": "toyota-sienna-2021", "make": "Toyota", "model": "Sienna", "yearFrom": 2021, "yearTo": null, "bodyStyle": "minivan", "cargoCuFt": 33.5, "cargoBasis": "behind third row" },
+
+    { "id": "honda-accord-2018", "make": "Honda", "model": "Accord", "yearFrom": 2018, "yearTo": 2022, "bodyStyle": "sedan", "cargoCuFt": 16.7 },
+    { "id": "honda-accord-2023", "make": "Honda", "model": "Accord", "yearFrom": 2023, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 16.7 },
+    { "id": "honda-civic-sedan-2022", "make": "Honda", "model": "Civic (sedan)", "yearFrom": 2022, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 14.8 },
+    { "id": "honda-civic-hatch-2022", "make": "Honda", "model": "Civic Hatchback", "yearFrom": 2022, "yearTo": null, "bodyStyle": "hatchback", "cargoCuFt": 24.5 },
+    { "id": "honda-cr-v-2023", "make": "Honda", "model": "CR-V", "yearFrom": 2023, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 39.3 },
+    { "id": "honda-hr-v-2023", "make": "Honda", "model": "HR-V", "yearFrom": 2023, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 24.4 },
+    { "id": "honda-pilot-2023", "make": "Honda", "model": "Pilot", "yearFrom": 2023, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 21.4, "cargoBasis": "behind third row" },
+    { "id": "honda-odyssey-2018", "make": "Honda", "model": "Odyssey", "yearFrom": 2018, "yearTo": null, "bodyStyle": "minivan", "cargoCuFt": 32.8, "cargoBasis": "behind third row" },
+
+    { "id": "nissan-altima-2019", "make": "Nissan", "model": "Altima", "yearFrom": 2019, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 15.4 },
+    { "id": "nissan-sentra-2020", "make": "Nissan", "model": "Sentra", "yearFrom": 2020, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 14.3 },
+    { "id": "nissan-rogue-2021", "make": "Nissan", "model": "Rogue", "yearFrom": 2021, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 36.5 },
+    { "id": "nissan-pathfinder-2022", "make": "Nissan", "model": "Pathfinder", "yearFrom": 2022, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 16.6, "cargoBasis": "behind third row" },
+
+    { "id": "hyundai-elantra-2021", "make": "Hyundai", "model": "Elantra", "yearFrom": 2021, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 14.2 },
+    { "id": "hyundai-sonata-2020", "make": "Hyundai", "model": "Sonata", "yearFrom": 2020, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 16.0 },
+    { "id": "hyundai-tucson-2022", "make": "Hyundai", "model": "Tucson", "yearFrom": 2022, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 38.7 },
+    { "id": "hyundai-santa-fe-2024", "make": "Hyundai", "model": "Santa Fe", "yearFrom": 2024, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 14.6, "cargoBasis": "behind third row" },
+    { "id": "hyundai-palisade-2020", "make": "Hyundai", "model": "Palisade", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 18.0, "cargoBasis": "behind third row" },
+    { "id": "hyundai-ioniq-5-2022", "make": "Hyundai", "model": "Ioniq 5", "yearFrom": 2022, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 27.2 },
+
+    { "id": "kia-forte-2019", "make": "Kia", "model": "Forte", "yearFrom": 2019, "yearTo": 2024, "bodyStyle": "sedan", "cargoCuFt": 15.3 },
+    { "id": "kia-k5-2021", "make": "Kia", "model": "K5", "yearFrom": 2021, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 16.0 },
+    { "id": "kia-sportage-2023", "make": "Kia", "model": "Sportage", "yearFrom": 2023, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 39.5 },
+    { "id": "kia-telluride-2020", "make": "Kia", "model": "Telluride", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 21.0, "cargoBasis": "behind third row" },
+    { "id": "kia-carnival-2022", "make": "Kia", "model": "Carnival", "yearFrom": 2022, "yearTo": null, "bodyStyle": "minivan", "cargoCuFt": 40.2, "cargoBasis": "behind third row" },
+
+    { "id": "mazda-3-sedan-2019", "make": "Mazda", "model": "Mazda3 (sedan)", "yearFrom": 2019, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 13.2 },
+    { "id": "mazda-3-hatch-2019", "make": "Mazda", "model": "Mazda3 Hatchback", "yearFrom": 2019, "yearTo": null, "bodyStyle": "hatchback", "cargoCuFt": 20.1 },
+    { "id": "mazda-cx-5-2017", "make": "Mazda", "model": "CX-5", "yearFrom": 2017, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 30.9 },
+    { "id": "mazda-cx-90-2024", "make": "Mazda", "model": "CX-90", "yearFrom": 2024, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 14.9, "cargoBasis": "behind third row" },
+    { "id": "mazda-mx-5-2016", "make": "Mazda", "model": "MX-5 Miata", "yearFrom": 2016, "yearTo": null, "bodyStyle": "sports", "cargoCuFt": 4.6 },
+
+    { "id": "subaru-outback-2020", "make": "Subaru", "model": "Outback", "yearFrom": 2020, "yearTo": null, "bodyStyle": "wagon", "cargoCuFt": 32.6, "cargoBasis": "behind second row" },
+    { "id": "subaru-forester-2019", "make": "Subaru", "model": "Forester", "yearFrom": 2019, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 28.9 },
+    { "id": "subaru-crosstrek-2024", "make": "Subaru", "model": "Crosstrek", "yearFrom": 2024, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 20.0 },
+    { "id": "subaru-ascent-2019", "make": "Subaru", "model": "Ascent", "yearFrom": 2019, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 17.8, "cargoBasis": "behind third row" },
+
+    { "id": "volkswagen-jetta-2019", "make": "Volkswagen", "model": "Jetta", "yearFrom": 2019, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 14.1 },
+    { "id": "volkswagen-golf-2015", "make": "Volkswagen", "model": "Golf / GTI", "yearFrom": 2015, "yearTo": null, "bodyStyle": "hatchback", "cargoCuFt": 17.4 },
+    { "id": "volkswagen-tiguan-2018", "make": "Volkswagen", "model": "Tiguan", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 37.6 },
+    { "id": "volkswagen-atlas-2018", "make": "Volkswagen", "model": "Atlas", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 20.6, "cargoBasis": "behind third row" },
+
+    { "id": "chevrolet-malibu-2016", "make": "Chevrolet", "model": "Malibu", "yearFrom": 2016, "yearTo": 2025, "bodyStyle": "sedan", "cargoCuFt": 15.7 },
+    { "id": "chevrolet-equinox-2018", "make": "Chevrolet", "model": "Equinox", "yearFrom": 2018, "yearTo": 2024, "bodyStyle": "suv-compact", "cargoCuFt": 29.9 },
+    { "id": "chevrolet-traverse-2018", "make": "Chevrolet", "model": "Traverse", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 23.0, "cargoBasis": "behind third row" },
+    { "id": "chevrolet-tahoe-2021", "make": "Chevrolet", "model": "Tahoe", "yearFrom": 2021, "yearTo": null, "bodyStyle": "suv-large", "cargoCuFt": 25.5, "cargoBasis": "behind third row" },
+
+    { "id": "ford-escape-2020", "make": "Ford", "model": "Escape", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 34.4 },
+    { "id": "ford-explorer-2020", "make": "Ford", "model": "Explorer", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-3row", "cargoCuFt": 18.2, "cargoBasis": "behind third row" },
+    { "id": "ford-expedition-2018", "make": "Ford", "model": "Expedition", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-large", "cargoCuFt": 20.9, "cargoBasis": "behind third row" },
+    { "id": "ford-mustang-2015", "make": "Ford", "model": "Mustang (coupe)", "yearFrom": 2015, "yearTo": null, "bodyStyle": "coupe", "cargoCuFt": 13.5 },
+
+    { "id": "jeep-grand-cherokee-2022", "make": "Jeep", "model": "Grand Cherokee", "yearFrom": 2022, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 37.7, "cargoBasis": "behind second row" },
+    { "id": "jeep-wrangler-4dr-2018", "make": "Jeep", "model": "Wrangler Unlimited", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 31.7, "cargoBasis": "behind second row" },
+
+    { "id": "chrysler-pacifica-2017", "make": "Chrysler", "model": "Pacifica", "yearFrom": 2017, "yearTo": null, "bodyStyle": "minivan", "cargoCuFt": 32.3, "cargoBasis": "behind third row" },
+
+    { "id": "tesla-model-3-2017", "make": "Tesla", "model": "Model 3", "yearFrom": 2017, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 15.0, "cargoBasis": "rear trunk only; the front trunk adds roughly 3 cu ft" },
+    { "id": "tesla-model-y-2020", "make": "Tesla", "model": "Model Y", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 30.2, "cargoBasis": "behind second row, rear only" },
+
+    { "id": "bmw-3-series-2019", "make": "BMW", "model": "3 Series", "yearFrom": 2019, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 17.0 },
+    { "id": "bmw-x3-2018", "make": "BMW", "model": "X3", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 28.7 },
+    { "id": "mercedes-c-class-2022", "make": "Mercedes-Benz", "model": "C-Class", "yearFrom": 2022, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 12.6 },
+    { "id": "mercedes-gle-2020", "make": "Mercedes-Benz", "model": "GLE", "yearFrom": 2020, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 33.3, "cargoBasis": "behind second row" },
+    { "id": "audi-a4-2017", "make": "Audi", "model": "A4", "yearFrom": 2017, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 12.0 },
+    { "id": "audi-q5-2018", "make": "Audi", "model": "Q5", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 25.8 },
+    { "id": "volvo-xc60-2018", "make": "Volvo", "model": "XC60", "yearFrom": 2018, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 22.4 },
+    { "id": "volvo-v60-2019", "make": "Volvo", "model": "V60", "yearFrom": 2019, "yearTo": null, "bodyStyle": "wagon", "cargoCuFt": 23.2, "cargoBasis": "behind second row" },
+    { "id": "lexus-es-2019", "make": "Lexus", "model": "ES", "yearFrom": 2019, "yearTo": null, "bodyStyle": "sedan", "cargoCuFt": 16.7 },
+    { "id": "lexus-rx-2023", "make": "Lexus", "model": "RX", "yearFrom": 2023, "yearTo": null, "bodyStyle": "suv-compact", "cargoCuFt": 29.6 },
+    { "id": "porsche-911-2020", "make": "Porsche", "model": "911", "yearFrom": 2020, "yearTo": null, "bodyStyle": "sports", "cargoCuFt": 4.6, "cargoBasis": "front trunk" },
+
+    {
+      "id": "ford-f-150-2021-55",
+      "make": "Ford",
+      "model": "F-150 (5.5 ft bed)",
+      "yearFrom": 2021,
+      "yearTo": null,
+      "bodyStyle": "pickup",
+      "cargoCuFt": 52.8,
+      "cargoBasis": "open bed, tailgate up",
+      "trunk": {
+        "source": "measured",
+        "depth": 67.1,
+        "widthRear": 65.2,
+        "widthFront": 65.2,
+        "heightRear": 21.4,
+        "heightFront": 21.4,
+        "openTop": true,
+        "wheelWells": { "width": 7.3, "height": 12.5, "yStart": 20, "yEnd": 46 },
+        "opening": { "width": 65.2, "height": 21.4 },
+        "notes": "Bed dimensions with the tailgate closed. Open-top, so nothing has to clear an aperture."
+      }
+    },
+    {
+      "id": "chevrolet-silverado-1500-2019-58",
+      "make": "Chevrolet",
+      "model": "Silverado 1500 (5.8 ft bed)",
+      "yearFrom": 2019,
+      "yearTo": null,
+      "bodyStyle": "pickup",
+      "cargoCuFt": 62.9,
+      "cargoBasis": "open bed, tailgate up",
+      "trunk": {
+        "source": "measured",
+        "depth": 69.9,
+        "widthRear": 71.4,
+        "widthFront": 71.4,
+        "heightRear": 22.4,
+        "heightFront": 22.4,
+        "openTop": true,
+        "wheelWells": { "width": 10.4, "height": 13.0, "yStart": 20, "yEnd": 48 },
+        "opening": { "width": 71.4, "height": 22.4 },
+        "notes": "Bed dimensions with the tailgate closed."
+      }
+    },
+    {
+      "id": "toyota-tacoma-2024-5",
+      "make": "Toyota",
+      "model": "Tacoma (5 ft bed)",
+      "yearFrom": 2024,
+      "yearTo": null,
+      "bodyStyle": "pickup",
+      "cargoCuFt": 33.5,
+      "cargoBasis": "open bed, tailgate up",
+      "trunk": {
+        "source": "measured",
+        "depth": 60.3,
+        "widthRear": 54.4,
+        "widthFront": 54.4,
+        "heightRear": 21.1,
+        "heightFront": 21.1,
+        "openTop": true,
+        "wheelWells": { "width": 6.5, "height": 12.0, "yStart": 18, "yEnd": 42 },
+        "opening": { "width": 54.4, "height": 21.1 },
+        "notes": "Bed dimensions with the tailgate closed."
+      }
+    }
+  ]
+}

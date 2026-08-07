@@ -1,0 +1,15 @@
+{
+  "name": "fits-this-car",
+  "version": "0.1.0",
+  "description": "Estimate whether your suitcases fit in a given car's trunk, with a 3D packing illustration.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/**/*.test.js"
+  }
+}

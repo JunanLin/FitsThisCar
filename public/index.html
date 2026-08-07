@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FitsThisCar — will your luggage fit in the boot?</title>
+    <meta
+      name="description"
+      content="Check whether your suitcases fit in a given car's trunk, and see the packing arrangement in 3D."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f6fed'/%3E%3Crect x='8' y='11' width='16' height='12' rx='2' fill='white'/%3E%3Crect x='13' y='8' width='6' height='3' rx='1' fill='white'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead__title">
+        <h1>FitsThisCar</h1>
+        <p>Will the luggage go in the boot? Enter the bags, pick the car, get an answer and a packing plan.</p>
+      </div>
+      <div class="masthead__units" role="group" aria-label="Units">
+        <button type="button" class="unit-toggle is-active" data-units="in">inches</button>
+        <button type="button" class="unit-toggle" data-units="cm">cm</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <form class="panel panel--form" id="estimate-form" novalidate>
+        <section class="card">
+          <h2>1. The car</h2>
+
+          <div class="mode-switch" role="group" aria-label="How to specify the car">
+            <button type="button" class="mode-switch__option is-active" data-mode="lookup">Pick a model</button>
+            <button type="button" class="mode-switch__option" data-mode="volume">By cargo volume</button>
+            <button type="button" class="mode-switch__option" data-mode="manual">My measurements</button>
+          </div>
+
+          <div class="mode-panel" data-panel="lookup">
+            <div class="field-row">
+              <label class="field">
+                <span>Make</span>
+                <select id="make" required></select>
+              </label>
+              <label class="field">
+                <span>Model</span>
+                <select id="model" required></select>
+              </label>
+              <label class="field field--narrow">
+                <span>Year</span>
+                <input id="year" type="number" inputmode="numeric" min="1980" max="2030" step="1" />
+              </label>
+            </div>
+            <p class="hint" id="vehicle-hint"></p>
+          </div>
+
+          <div class="mode-panel is-hidden" data-panel="volume">
+            <div class="field-row">
+              <label class="field">
+                <span>Body style</span>
+                <select id="body-style"></select>
+              </label>
+              <label class="field field--narrow">
+                <span>Cargo volume (cu ft)</span>
+                <input id="cargo-cuft" type="number" min="1" max="150" step="0.1" value="15" />
+              </label>
+            </div>
+            <p class="hint">
+              Use the figure from the brochure or the owner's manual. We reconstruct a cavity of that
+              size in the shape of the body style you pick.
+            </p>
+          </div>
+
+          <div class="mode-panel is-hidden" data-panel="manual">
+            <div class="field-row">
+              <label class="field field--narrow">
+                <span>Depth <em class="unit-label">in</em></span>
+                <input id="t-depth" type="number" min="1" step="0.5" value="40" />
+              </label>
+              <label class="field field--narrow">
+                <span>Width at opening</span>
+                <input id="t-width-rear" type="number" min="1" step="0.5" value="44" />
+              </label>
+              <label class="field field--narrow">
+                <span>Width at far end</span>
+                <input id="t-width-front" type="number" min="1" step="0.5" value="48" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field field--narrow">
+                <span>Height at opening</span>
+                <input id="t-height-rear" type="number" min="1" step="0.5" value="17" />
+              </label>
+              <label class="field field--narrow">
+                <span>Height at far end</span>
+                <input id="t-height-front" type="number" min="1" step="0.5" value="19" />
+              </label>
+            </div>
+            <details class="sub-details">
+              <summary>Opening and wheel arches</summary>
+              <div class="field-row">
+                <label class="field field--narrow">
+                  <span>Opening width</span>
+                  <input id="t-open-w" type="number" min="1" step="0.5" value="40" />
+                </label>
+                <label class="field field--narrow">
+                  <span>Opening height</span>
+                  <input id="t-open-h" type="number" min="1" step="0.5" value="16" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field field--narrow">
+                  <span>Arch intrusion each side</span>
+                  <input id="t-well-w" type="number" min="0" step="0.5" value="3.5" />
+                </label>
+                <label class="field field--narrow">
+                  <span>Arch height</span>
+                  <input id="t-well-h" type="number" min="0" step="0.5" value="10" />
+                </label>
+                <label class="field field--narrow">
+                  <span>Arch starts at depth</span>
+                  <input id="t-well-y0" type="number" min="0" step="0.5" value="8" />
+                </label>
+                <label class="field field--narrow">
+                  <span>Arch ends at depth</span>
+                  <input id="t-well-y1" type="number" min="0" step="0.5" value="28" />
+                </label>
+              </div>
+              <label class="checkbox">
+                <input id="t-open-top" type="checkbox" />
+                <span>Open top (pickup bed — nothing has to clear an aperture)</span>
+              </label>
+            </details>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__header">
+            <h2>2. What you're packing</h2>
+            <div class="quick-add">
+              <button type="button" data-quick="20">+ 20"</button>
+              <button type="button" data-quick="24">+ 24"</button>
+              <button type="button" data-quick="28">+ 28"</button>
+            </div>
+          </div>
+
+          <div id="items"></div>
+
+          <div class="card__actions">
+            <button type="button" id="add-item" class="button button--ghost">+ Add an item</button>
+            <label class="field field--inline">
+              <span class="visually-hidden">Add a common item</span>
+              <select id="preset-picker">
+                <option value="">Add something else…</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <div class="submit-row">
+          <button type="submit" class="button button--primary" id="submit">Check it fits</button>
+          <button type="button" class="button button--ghost" id="share">Copy link</button>
+        </div>
+        <p class="error" id="form-error" role="alert" hidden></p>
+      </form>
+
+      <section class="panel panel--results" id="results" aria-live="polite">
+        <div class="empty-state" id="empty-state">
+          <p>Pick a car and add your bags, then hit <strong>Check it fits</strong>.</p>
+          <p class="hint">
+            The most common case: two people, two large checked bags and a carry-on each. Try it against
+            whatever you were planning to rent.
+          </p>
+        </div>
+
+        <div id="results-body" hidden>
+          <div class="verdict" id="verdict">
+            <span class="verdict__badge" id="verdict-badge">—</span>
+            <div class="verdict__text">
+              <h2 id="verdict-title">—</h2>
+              <p id="verdict-detail"></p>
+            </div>
+          </div>
+
+          <div class="notes" id="notes"></div>
+
+          <div class="stats" id="stats"></div>
+
+          <div class="card card--viewer">
+            <div class="card__header">
+              <h3>The packing it found</h3>
+              <div class="view-switch" role="group" aria-label="View">
+                <button type="button" class="view-switch__option is-active" data-view="3d">3D</button>
+                <button type="button" class="view-switch__option" data-view="plans">Plans</button>
+              </div>
+            </div>
+            <div class="viewer" data-view-panel="3d">
+              <canvas id="canvas-3d"></canvas>
+            </div>
+            <div class="plans is-hidden" data-view-panel="plans">
+              <canvas id="canvas-top"></canvas>
+              <canvas id="canvas-side"></canvas>
+              <canvas id="canvas-rear"></canvas>
+            </div>
+            <div class="legend" id="legend"></div>
+          </div>
+
+          <div class="card" id="unplaced-card" hidden>
+            <h3>What wouldn't go in</h3>
+            <ul id="unplaced"></ul>
+          </div>
+
+          <div class="card" id="trunk-card">
+            <h3>The trunk we modelled</h3>
+            <dl id="trunk-facts"></dl>
+            <p class="hint" id="trunk-provenance"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Trunk shapes for most vehicles are <strong>reconstructed from published cargo volume</strong>, not
+        measured — treat the answer as a well-informed estimate, and use your own measurements when the
+        result matters. The packer only considers axis-aligned arrangements, so it will not find the
+        corner-to-corner placements that sometimes rescue long, thin items.
+      </p>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
