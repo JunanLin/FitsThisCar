@@ -1245,6 +1245,26 @@
       "volumeStandard": "vda"
     },
     {
+      "id": "toyota-c-hr-2016",
+      "make": "Toyota",
+      "model": "C-HR",
+      "yearFrom": 2016,
+      "yearTo": 2023,
+      "bodyStyle": "suv-compact",
+      "cargoLitres": 377,
+      "volumeStandard": "vda"
+    },
+    {
+      "id": "toyota-c-hr-2024",
+      "make": "Toyota",
+      "model": "C-HR",
+      "yearFrom": 2024,
+      "yearTo": null,
+      "bodyStyle": "suv-compact",
+      "cargoLitres": 388,
+      "volumeStandard": "vda"
+    },
+    {
       "id": "hyundai-i20-2020",
       "make": "Hyundai",
       "model": "i20",

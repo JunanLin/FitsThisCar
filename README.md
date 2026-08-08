@@ -6,7 +6,7 @@ as three orthographic plans.
 
 ```
 npm start          # http://localhost:3000
-npm test           # 77 tests, no dependencies
+npm test           # 81 tests, no dependencies
 ```
 
 There are no dependencies. Node 20+ and a browser is the whole toolchain.
@@ -25,7 +25,7 @@ the box the trunk actually has to swallow.
 Other shapes are available where they matter — boxes, soft duffels, cylinders, spheres — along with
 presets for the things that actually cause trouble: strollers, golf bags, car seats, pet crates.
 
-**Pick the car three ways.** By make/model/year from the bundled dataset — 139 vehicles across 29
+**Pick the car three ways.** By make/model/year from the bundled dataset — 141 vehicles across 29
 makes, covering both North American and European rental fleets — by body style plus a cargo volume
 from the brochure; or by typing in your own measurements, which is always the most accurate option.
 
@@ -205,7 +205,7 @@ src/trunk.js      parametric cavity, voxel grid, prefix sum, aperture test
 src/vehicles.js   vehicle lookup and geometry reconstruction
 src/packer.js     the placement search
 src/estimate.js   orchestration, verdict, suggestions
-data/vehicles.json  the whole database, 139 vehicles — corrections welcome
+data/vehicles.json  the whole database, 141 vehicles — corrections welcome
 server/index.js   dependency-free HTTP server, static files + JSON API
 public/           the interface; viewer.js is a from-scratch canvas renderer
 test/engine.test.js  the estimator, the dataset and the geometry derivation

@@ -537,6 +537,52 @@ describe('dataset integrity', () => {
   });
 });
 
+describe('Toyota C-HR', () => {
+  it('lists both generations without an ambiguous year', () => {
+    const gen1 = findVehicle({ make: 'Toyota', model: 'C-HR', year: 2020 });
+    const gen2 = findVehicle({ make: 'Toyota', model: 'C-HR', year: 2025 });
+    assert.equal(gen1.id, 'toyota-c-hr-2016');
+    assert.equal(gen2.id, 'toyota-c-hr-2024');
+  });
+
+  it('keeps the newer generation the larger one', () => {
+    // The real boot grew from 377 L to 388 L. Quoting one generation under SAE
+    // and the other under VDA made the newer car derive *smaller*, because the
+    // two standards measure different spaces — so both are on the European
+    // figure. This test exists to stop anyone reintroducing that inversion.
+    const capacity = (id) => {
+      const { trunk } = trunkForVehicle(findVehicleById(id));
+      return trunk.depth * trunk.widthFront * trunk.heightFront;
+    };
+    assert.ok(
+      capacity('toyota-c-hr-2024') > capacity('toyota-c-hr-2016'),
+      'the second-generation C-HR has the bigger boot and must model that way',
+    );
+    for (const id of ['toyota-c-hr-2016', 'toyota-c-hr-2024']) {
+      assert.equal(findVehicleById(id).volumeStandard, 'vda', `${id} must stay on one basis`);
+    }
+  });
+
+  it('sits between the Yaris Cross and the Corolla Cross, as it does in life', () => {
+    const capacity = (id) => {
+      const { trunk } = trunkForVehicle(findVehicleById(id));
+      return trunk.depth * trunk.widthFront * trunk.heightFront;
+    };
+    assert.ok(capacity('toyota-c-hr-2024') < capacity('toyota-corolla-cross-2022'));
+    assert.ok(capacity('toyota-c-hr-2024') < capacity('toyota-yaris-cross-2021'));
+  });
+
+  it('answers end to end', () => {
+    const result = estimate({
+      vehicle: { id: 'toyota-c-hr-2024' },
+      items: [{ kind: 'suitcase', size: 28 }, { kind: 'suitcase', size: 20, quantity: 2 }],
+    });
+    assert.ok(Object.values(VERDICTS).includes(result.verdict));
+    assert.equal(result.vehicle.cargoLitres, 388);
+    assert.equal(result.source, 'derived');
+  });
+});
+
 describe('Mitsubishi', () => {
   const mitsubishis = () => loadVehicles().filter((vehicle) => vehicle.make === 'Mitsubishi');
 
