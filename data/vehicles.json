@@ -1323,6 +1323,120 @@
       "bodyStyle": "hatchback",
       "cargoLitres": 278,
       "volumeStandard": "vda"
+    },
+    {
+      "id": "mitsubishi-mirage-2014",
+      "make": "Mitsubishi",
+      "model": "Mirage / Space Star (hatch)",
+      "yearFrom": 2014,
+      "yearTo": 2024,
+      "bodyStyle": "hatchback",
+      "cargoCuFt": 17.1
+    },
+    {
+      "id": "mitsubishi-mirage-g4-2017",
+      "make": "Mitsubishi",
+      "model": "Mirage G4 / Attrage (sedan)",
+      "yearFrom": 2017,
+      "yearTo": 2024,
+      "bodyStyle": "sedan",
+      "cargoCuFt": 12.3
+    },
+    {
+      "id": "mitsubishi-lancer-2008",
+      "make": "Mitsubishi",
+      "model": "Lancer",
+      "yearFrom": 2008,
+      "yearTo": 2017,
+      "bodyStyle": "sedan",
+      "cargoCuFt": 12.3
+    },
+    {
+      "id": "mitsubishi-outlander-sport-2011",
+      "make": "Mitsubishi",
+      "model": "Outlander Sport / ASX",
+      "yearFrom": 2011,
+      "yearTo": 2024,
+      "bodyStyle": "suv-compact",
+      "cargoCuFt": 21.7
+    },
+    {
+      "id": "mitsubishi-eclipse-cross-2018",
+      "make": "Mitsubishi",
+      "model": "Eclipse Cross",
+      "yearFrom": 2018,
+      "yearTo": 2021,
+      "bodyStyle": "suv-compact",
+      "cargoCuFt": 22.6
+    },
+    {
+      "id": "mitsubishi-eclipse-cross-2022",
+      "make": "Mitsubishi",
+      "model": "Eclipse Cross",
+      "yearFrom": 2022,
+      "yearTo": null,
+      "bodyStyle": "suv-compact",
+      "cargoCuFt": 23.4
+    },
+    {
+      "id": "mitsubishi-outlander-2022",
+      "make": "Mitsubishi",
+      "model": "Outlander",
+      "yearFrom": 2022,
+      "yearTo": null,
+      "bodyStyle": "suv-3row",
+      "cargoCuFt": 11.7,
+      "cargoBasis": "behind third row"
+    },
+    {
+      "id": "mitsubishi-asx-2023",
+      "make": "Mitsubishi",
+      "model": "ASX",
+      "yearFrom": 2023,
+      "yearTo": null,
+      "bodyStyle": "suv-compact",
+      "cargoLitres": 414,
+      "volumeStandard": "vda"
+    },
+    {
+      "id": "mitsubishi-colt-2023",
+      "make": "Mitsubishi",
+      "model": "Colt",
+      "yearFrom": 2023,
+      "yearTo": null,
+      "bodyStyle": "hatchback",
+      "cargoLitres": 391,
+      "volumeStandard": "vda"
+    },
+    {
+      "id": "mitsubishi-l200-2019",
+      "make": "Mitsubishi",
+      "model": "L200 / Triton (double cab)",
+      "yearFrom": 2019,
+      "yearTo": null,
+      "bodyStyle": "pickup",
+      "cargoCuFt": 35.1,
+      "cargoBasis": "open bed, from the published bed dimensions",
+      "trunk": {
+        "source": "measured",
+        "depth": 59.8,
+        "widthRear": 57.9,
+        "widthFront": 57.9,
+        "heightRear": 18.7,
+        "heightFront": 18.7,
+        "openTop": true,
+        "wheelWells": {
+          "width": 7.6,
+          "height": 11.0,
+          "yStart": 16,
+          "yEnd": 40
+        },
+        "opening": {
+          "width": 57.9,
+          "height": 18.7
+        },
+        "notes": "Bed dimensions with the tailgate closed: 1520 x 1470 x 475 mm, 1085 mm between the wheelhouses."
+      }
     }
   ]
 }

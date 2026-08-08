@@ -6,7 +6,7 @@ as three orthographic plans.
 
 ```
 npm start          # http://localhost:3000
-npm test           # 69 tests, no dependencies
+npm test           # 77 tests, no dependencies
 ```
 
 There are no dependencies. Node 20+ and a browser is the whole toolchain.
@@ -25,7 +25,7 @@ the box the trunk actually has to swallow.
 Other shapes are available where they matter — boxes, soft duffels, cylinders, spheres — along with
 presets for the things that actually cause trouble: strollers, golf bags, car seats, pet crates.
 
-**Pick the car three ways.** By make/model/year from the bundled dataset — 129 vehicles across 28
+**Pick the car three ways.** By make/model/year from the bundled dataset — 139 vehicles across 29
 makes, covering both North American and European rental fleets — by body style plus a cargo volume
 from the brochure; or by typing in your own measurements, which is always the most accurate option.
 
@@ -182,8 +182,12 @@ These are deliberate, and the UI states each one where it applies rather than qu
 - **City cars are the least reliable class.** The width scaling deliberately holds cargo width nearly
   constant, which is true from the C-segment upward but overstates it for A-segment cars like the
   Fiat 500 and Kia Picanto. Their derived boots may be an inch or two wide.
-- **VDA corrections rest on a single calibration point.** They are the largest source of error for
-  European vehicles.
+- **VDA corrections rest on a single calibration point**, and the true ratio varies more than that
+  point suggests. The Golf anchors it at 1.30, but the same comparison on a subcompact runs nearer
+  1.5–2.0: the space above the parcel shelf is proportionally larger in a small tall car, and the
+  American figure for those is quoted generously. Expect European superminis to be modelled on the
+  conservative side. Where one car is sold under different names in the two regions it is listed
+  once, under both names, rather than twice with figures that would disagree.
 - **Rear seats are assumed up**, in whatever configuration the published cargo figure assumes. Each
   vehicle carries a `cargoBasis` string saying which.
 - **The engine is synchronous**, with a hard time budget per request. Fine for the intended use;
@@ -201,7 +205,7 @@ src/trunk.js      parametric cavity, voxel grid, prefix sum, aperture test
 src/vehicles.js   vehicle lookup and geometry reconstruction
 src/packer.js     the placement search
 src/estimate.js   orchestration, verdict, suggestions
-data/vehicles.json  the whole database, 129 vehicles — corrections welcome
+data/vehicles.json  the whole database, 139 vehicles — corrections welcome
 server/index.js   dependency-free HTTP server, static files + JSON API
 public/           the interface; viewer.js is a from-scratch canvas renderer
 test/engine.test.js  the estimator, the dataset and the geometry derivation

@@ -501,6 +501,95 @@ describe('European vehicles and the VDA volume standard', () => {
   });
 });
 
+describe('dataset integrity', () => {
+  it('has no duplicate ids', () => {
+    const ids = loadVehicles().map((vehicle) => vehicle.id);
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
+  it('never overlaps two generations of the same model', () => {
+    // Overlapping ranges would make a make/model/year lookup ambiguous, and
+    // which entry won would depend on file order.
+    const byModel = new Map();
+    for (const vehicle of loadVehicles()) {
+      const key = `${vehicle.make}|${vehicle.model}`;
+      if (!byModel.has(key)) byModel.set(key, []);
+      byModel.get(key).push(vehicle);
+    }
+    for (const [key, generations] of byModel) {
+      const sorted = [...generations].sort((a, b) => a.yearFrom - b.yearFrom);
+      for (let i = 1; i < sorted.length; i += 1) {
+        const previousEnd = sorted[i - 1].yearTo ?? Infinity;
+        assert.ok(
+          sorted[i].yearFrom > previousEnd,
+          `${key}: ${sorted[i - 1].yearFrom}-${sorted[i - 1].yearTo} overlaps ${sorted[i].yearFrom}-${sorted[i].yearTo}`,
+        );
+      }
+    }
+  });
+
+  it('gives every explicit trunk a source and a sane aperture', () => {
+    for (const vehicle of loadVehicles().filter((v) => v.trunk)) {
+      const { trunk, source } = trunkForVehicle(vehicle);
+      assert.equal(source, 'measured', `${vehicle.id} should be flagged measured`);
+      assert.ok(trunk.opening.width > 0 && trunk.opening.height > 0, `${vehicle.id}: no opening`);
+    }
+  });
+});
+
+describe('Mitsubishi', () => {
+  const mitsubishis = () => loadVehicles().filter((vehicle) => vehicle.make === 'Mitsubishi');
+
+  it('appears in the picker', () => {
+    const entry = vehicleCatalog().find((make) => make.make === 'Mitsubishi');
+    assert.ok(entry, 'Mitsubishi missing from the catalogue');
+    assert.ok(entry.models.length >= 8);
+  });
+
+  it('covers both the North American and the European range', () => {
+    const standards = new Set(mitsubishis().map((vehicle) => vehicle.volumeStandard));
+    assert.ok(standards.has('sae'), 'no North American entries');
+    assert.ok(standards.has('vda'), 'no European entries');
+  });
+
+  it('uses the published bed dimensions for the L200', () => {
+    const { trunk, source } = trunkForVehicle(findVehicleById('mitsubishi-l200-2019'));
+    assert.equal(source, 'measured');
+    assert.equal(trunk.depth, 59.8);
+    assert.ok(trunk.openTop, 'a pickup bed has no ceiling');
+    // 1470 mm across the top, 1085 mm between the wheelhouses.
+    assert.ok(Math.abs(trunk.widthRear - 2 * trunk.wheelWells.width - 42.7) < 0.5);
+  });
+
+  it('answers end to end across the range', () => {
+    const run = (id, items) => estimate({ vehicle: { id }, items });
+
+    // A Mirage is a city car; two large checked cases are not happening.
+    assert.equal(run('mitsubishi-mirage-2014', [{ kind: 'suitcase', size: 28, quantity: 3 }]).verdict, VERDICTS.NO_FIT);
+
+    // The L200's bed swallows a family's worth of luggage.
+    const truck = run('mitsubishi-l200-2019', [
+      { kind: 'suitcase', size: 28, quantity: 2 },
+      { kind: 'suitcase', size: 24, quantity: 2 },
+    ]);
+    assert.equal(truck.verdict, VERDICTS.FITS);
+
+    // Behind an Outlander's third row there is very little left.
+    const sevenSeater = run('mitsubishi-outlander-2022', [{ kind: 'suitcase', size: 28, quantity: 2 }]);
+    assert.equal(sevenSeater.verdict, VERDICTS.NO_FIT);
+  });
+
+  it('ranks the range in the order the cars actually go', () => {
+    const capacity = (id) => {
+      const { trunk } = trunkForVehicle(findVehicleById(id));
+      return trunk.depth * trunk.widthFront * trunk.heightFront;
+    };
+    assert.ok(capacity('mitsubishi-l200-2019') > capacity('mitsubishi-eclipse-cross-2022'));
+    assert.ok(capacity('mitsubishi-eclipse-cross-2022') > capacity('mitsubishi-mirage-2014'));
+    assert.ok(capacity('mitsubishi-mirage-2014') > capacity('mitsubishi-outlander-2022'));
+  });
+});
+
 describe('end-to-end estimates', () => {
   const run = (vehicleId, items) => estimate({ vehicle: { id: vehicleId }, items });
 
