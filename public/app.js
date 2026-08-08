@@ -403,12 +403,12 @@ function renderTrunkFacts(result) {
   const provenance = [];
   if (result.vehicle) {
     provenance.push(
-      `${result.vehicle.make} ${result.vehicle.model} — published ${result.vehicle.cargoCuFt} cu ft (${result.vehicle.cargoBasis}).`,
+      `${result.vehicle.make} ${result.vehicle.model} — published ${publishedVolume(result.vehicle)} (${result.vehicle.cargoBasis}).`,
     );
   }
   if (result.source === 'derived') {
     provenance.push(
-      'Dimensions reconstructed from that published volume, not measured. The modelled volume above is the geometric volume of the cavity, which runs higher than the SAE figure for an enclosed boot.',
+      'Dimensions reconstructed from that published volume, not measured. The modelled volume above is the geometric volume of the cavity, which runs higher than the published figure because both measurement standards count stacked blocks rather than raw space.',
     );
   } else if (result.source === 'measured') {
     provenance.push('Dimensions are the manufacturer-published bed measurements.');
@@ -468,6 +468,19 @@ function selectedModel() {
   return entry?.models.find((model) => model.id === id) ?? null;
 }
 
+/**
+ * How this vehicle's maker quotes its boot. European cars are published in
+ * litres to VDA and American ones in cubic feet to SAE; showing each in its
+ * own currency is both what the reader will recognise from the brochure and a
+ * visible cue that the two figures are not measured the same way.
+ */
+function publishedVolume(vehicle) {
+  if (!vehicle) return '';
+  return vehicle.volumeStandard === 'vda'
+    ? `${vehicle.cargoLitres} L`
+    : `${vehicle.cargoCuFt} cu ft`;
+}
+
 function updateVehicleHint() {
   const model = selectedModel();
   if (!model) {
@@ -480,7 +493,7 @@ function updateVehicleHint() {
   if (!current || current < model.yearFrom || current > upper) {
     yearInput.value = String(Math.min(upper, Math.max(model.yearFrom, current || upper)));
   }
-  $('#vehicle-hint').textContent = `Published cargo volume ${model.cargoCuFt} cu ft (${model.cargoBasis}).`;
+  $('#vehicle-hint').textContent = `Published cargo volume ${publishedVolume(model)} (${model.cargoBasis}).`;
 }
 
 /* --------------------------------------------------------- shareable link */

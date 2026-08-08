@@ -135,6 +135,54 @@ export const BODY_STYLE_TEMPLATES = {
 // analytic volume scales exactly linearly with the ratio.
 const SCALE_EXPONENTS = { width: 0.15, height: 0.25, depth: 0.6 };
 
+export const LITRES_TO_CU_FT = 0.0353147;
+
+/**
+ * Correction from a published figure to the basis the templates are calibrated
+ * on, per measurement standard and body style.
+ *
+ * European makers quote boot capacity in litres to VDA 200-001, and for
+ * anything with a tailgate that figure is measured **to the parcel shelf with
+ * the seats up** — not to the roof. North American figures for the same class
+ * of car are usually quoted to the roof. Feeding a VDA litre figure straight
+ * into a template calibrated on the American basis would model every European
+ * hatchback about a third too small, and it would do it silently.
+ *
+ * The hatchback factor is anchored on the one car that appears in both
+ * datasets: the VW Golf is 380 L (13.4 cu ft) under VDA and 17.4 cu ft under
+ * SAE, a ratio of 1.30. The estate and SUV factors are scaled down from that by
+ * geometry — a tall, square load bay has proportionally less space above the
+ * load cover than a hatchback's sloping tail does. Behind the third row of a
+ * seven-seater there is usually no cover in play at all, so the figure is
+ * already close to the whole cavity.
+ *
+ * A saloon needs no correction: its boot is fully enclosed, and both standards
+ * block-measure the same sealed box. The body style's own `volumeFactor`
+ * already handles block-measured versus geometric volume.
+ *
+ * These are estimates with one calibration point behind them. They are the
+ * largest single source of error for European vehicles, and the UI says so.
+ */
+export const STANDARD_FACTORS = {
+  sae: {},
+  vda: {
+    sedan: 1.0,
+    coupe: 1.0,
+    sports: 1.0,
+    hatchback: 1.3,
+    wagon: 1.25,
+    'suv-compact': 1.25,
+    'suv-3row': 1.1,
+    'suv-large': 1.1,
+    minivan: 1.15,
+    pickup: 1.0,
+  },
+};
+
+export function standardFactor(volumeStandard, bodyStyle) {
+  return STANDARD_FACTORS[volumeStandard]?.[bodyStyle] ?? 1;
+}
+
 /**
  * Closed-form volume of the parametric cavity. Width and ceiling height both
  * vary linearly with depth, so their product integrates exactly; the wheel
@@ -218,18 +266,37 @@ let cachedDatabase = null;
 export function loadVehicles() {
   if (!cachedDatabase) {
     const parsed = JSON.parse(readFileSync(DATA_PATH, 'utf8'));
-    cachedDatabase = parsed.vehicles.map((vehicle) => ({
-      ...vehicle,
-      cargoBasis: vehicle.cargoBasis || defaultCargoBasis(vehicle.bodyStyle),
-    }));
+    cachedDatabase = parsed.vehicles.map((vehicle) => {
+      const volumeStandard = vehicle.volumeStandard || 'sae';
+      // European entries are authored in litres, which is how their makers
+      // publish them; keep both so the UI can show whichever the reader expects.
+      const cargoCuFt =
+        vehicle.cargoCuFt ??
+        (vehicle.cargoLitres ? vehicle.cargoLitres * LITRES_TO_CU_FT : undefined);
+      if (!cargoCuFt && !vehicle.trunk) {
+        throw new Error(`Vehicle "${vehicle.id}" has neither a cargo volume nor explicit dimensions.`);
+      }
+      return {
+        ...vehicle,
+        volumeStandard,
+        cargoCuFt: cargoCuFt === undefined ? undefined : Math.round(cargoCuFt * 100) / 100,
+        cargoLitres:
+          vehicle.cargoLitres ?? (cargoCuFt ? Math.round(cargoCuFt / LITRES_TO_CU_FT) : undefined),
+        cargoBasis: vehicle.cargoBasis || defaultCargoBasis(vehicle.bodyStyle, volumeStandard),
+      };
+    });
   }
   return cachedDatabase;
 }
 
-function defaultCargoBasis(bodyStyle) {
-  if (bodyStyle === 'sedan' || bodyStyle === 'coupe' || bodyStyle === 'sports') return 'boot / trunk';
+function defaultCargoBasis(bodyStyle, volumeStandard) {
   if (bodyStyle === 'pickup') return 'open bed';
-  return 'behind the rearmost seats in use';
+  if (bodyStyle === 'sedan' || bodyStyle === 'coupe' || bodyStyle === 'sports') {
+    return volumeStandard === 'vda' ? 'boot, VDA' : 'boot / trunk';
+  }
+  return volumeStandard === 'vda'
+    ? 'seats up, to the parcel shelf (VDA)'
+    : 'behind the rearmost seats in use';
 }
 
 /** Catalogue for the make/model/year pickers, grouped and sorted for the UI. */
@@ -244,7 +311,9 @@ export function vehicleCatalog() {
       yearTo: vehicle.yearTo,
       bodyStyle: vehicle.bodyStyle,
       cargoCuFt: vehicle.cargoCuFt,
+      cargoLitres: vehicle.cargoLitres,
       cargoBasis: vehicle.cargoBasis,
+      volumeStandard: vehicle.volumeStandard,
     });
   }
   return [...byMake.entries()]
@@ -314,9 +383,19 @@ export function trunkForVehicle(vehicle) {
   if (!template) {
     throw new Error(`No geometry template for body style "${vehicle.bodyStyle}"`);
   }
-  const target = vehicle.cargoCuFt * (template.volumeFactor ?? 1) * CU_IN_PER_CU_FT;
+  const correction = standardFactor(vehicle.volumeStandard, vehicle.bodyStyle);
+  const target = vehicle.cargoCuFt * correction * (template.volumeFactor ?? 1) * CU_IN_PER_CU_FT;
   const spec = tidy(scaleTemplate(template, target));
-  spec.notes = `Shape derived from the ${template.label.toLowerCase()} template, scaled to the published ${vehicle.cargoCuFt} cu ft (${vehicle.cargoBasis}).`;
+
+  const published =
+    vehicle.volumeStandard === 'vda'
+      ? `${vehicle.cargoLitres} L`
+      : `${vehicle.cargoCuFt} cu ft`;
+  spec.notes =
+    `Shape derived from the ${template.label.toLowerCase()} template, scaled to the published ${published} (${vehicle.cargoBasis}).` +
+    (correction === 1
+      ? ''
+      : ` The VDA figure is measured to the parcel shelf, so it is scaled up by ${correction}x to cover the cavity with the load cover out.`);
   return { trunk: normaliseTrunk(spec), source: 'derived' };
 }
 

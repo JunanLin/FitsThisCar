@@ -53,7 +53,7 @@ function normalise(a) {
  * Note the axis convention: the model uses z-up, so "up" for the camera is
  * +z and the azimuth sweeps around the vertical axis.
  */
-function makeCamera({ azimuth, elevation, distance, target }) {
+export function makeCamera({ azimuth, elevation, distance, target }) {
   const cosElevation = Math.cos(elevation);
   const eye = [
     target[0] + distance * cosElevation * Math.sin(azimuth),
@@ -67,7 +67,7 @@ function makeCamera({ azimuth, elevation, distance, target }) {
   return { eye, forward, right, up };
 }
 
-function project(point, camera, viewport) {
+export function project(point, camera, viewport) {
   const relative = subtract(point, camera.eye);
   const depth = dot(relative, camera.forward);
   const safeDepth = Math.max(depth, 0.05);
@@ -544,6 +544,32 @@ function shortLabel(label) {
 
 /* -------------------------------------------------------- orbit controls */
 
+export const ORBIT_SENSITIVITY = 0.01;
+export const MAX_ELEVATION = 1.45;
+
+/**
+ * Map a pointer drag onto the camera, in place.
+ *
+ * Both axes follow grab-and-drag: the near face of the load goes where the
+ * cursor goes. That is what makes the horizontal term negative. Increasing
+ * azimuth slides the eye towards screen-right — at azimuth 0 the eye sits on
+ * -y and the camera's right vector is +x — and moving the camera right pushes
+ * the scene left. So dragging right has to *decrease* azimuth for the scene to
+ * follow the cursor.
+ *
+ * The vertical term is positive for the mirror-image reason: increasing
+ * elevation raises the eye, which drops the scene down the screen, which is
+ * what dragging downwards should do.
+ */
+export function applyOrbitDrag(camera, deltaX, deltaY, sensitivity = ORBIT_SENSITIVITY) {
+  camera.azimuth -= deltaX * sensitivity;
+  camera.elevation = Math.max(
+    -MAX_ELEVATION,
+    Math.min(MAX_ELEVATION, camera.elevation + deltaY * sensitivity),
+  );
+  return camera;
+}
+
 export function attachOrbit(canvas, state, onChange) {
   let dragging = false;
   let lastX = 0;
@@ -557,11 +583,7 @@ export function attachOrbit(canvas, state, onChange) {
   };
   const pointerMove = (event) => {
     if (!dragging) return;
-    state.azimuth += (event.clientX - lastX) * 0.01;
-    state.elevation = Math.max(
-      -1.45,
-      Math.min(1.45, state.elevation + (event.clientY - lastY) * 0.01),
-    );
+    applyOrbitDrag(state, event.clientX - lastX, event.clientY - lastY);
     lastX = event.clientX;
     lastY = event.clientY;
     onChange();

@@ -6,7 +6,7 @@ as three orthographic plans.
 
 ```
 npm start          # http://localhost:3000
-npm test           # 53 tests, no dependencies
+npm test           # 69 tests, no dependencies
 ```
 
 There are no dependencies. Node 20+ and a browser is the whole toolchain.
@@ -25,9 +25,9 @@ the box the trunk actually has to swallow.
 Other shapes are available where they matter — boxes, soft duffels, cylinders, spheres — along with
 presets for the things that actually cause trouble: strollers, golf bags, car seats, pet crates.
 
-**Pick the car three ways.** By make/model/year from the bundled dataset; by body style plus a cargo
-volume from the brochure; or by typing in your own measurements, which is always the most accurate
-option.
+**Pick the car three ways.** By make/model/year from the bundled dataset — 129 vehicles across 28
+makes, covering both North American and European rental fleets — by body style plus a cargo volume
+from the brochure; or by typing in your own measurements, which is always the most accurate option.
 
 **Get a verdict with a reason.** Never a bare yes/no — every answer says which constraint decided
 it, and a "won't fit" distinguishes *this bag is too big for the car* from *everything fits
@@ -88,6 +88,34 @@ carry measured dimensions and are flagged `source: "measured"`.
 
 If the answer matters, measure your own car and use the manual mode. Fifteen minutes with a tape
 measure beats any reconstruction.
+
+### Litres are not cubic feet, and the difference is not just arithmetic
+
+European makers quote boot capacity in **litres to VDA 200-001**; North American makers quote **cubic
+feet to SAE J1100**. Converting between the units is trivial and converting between the *standards*
+is not, because for anything with a tailgate they measure different spaces: the VDA figure is taken
+with the seats up and the load **to the parcel shelf**, while the American figure for the same class
+of car usually goes to the roof.
+
+Feed a VDA litre figure straight into a template calibrated on the American basis and every European
+hatchback comes out about a third too small — silently. So each vehicle carries a `volumeStandard`,
+and `STANDARD_FACTORS` corrects for the basis before the geometry is derived.
+
+The hatchback correction is anchored on the one car that appears in both datasets: the VW Golf is
+380 L under VDA and 17.4 cu ft under SAE, a ratio of 1.30. The estate and SUV factors are scaled
+down from that by geometry — a tall, square load bay has proportionally less space above the load
+cover than a hatchback's sloping tail. Behind the third row of a seven-seater there is usually no
+cover in play, so the figure is already close to the whole cavity. A saloon needs no correction at
+all: its boot is a sealed box and both standards block-measure the same space.
+
+There is a test for this that is worth knowing about. The Škoda Fabia also has a 380 L boot, and it
+reaches the engine through the European route while the Golf reaches it through the American one.
+The two must land on the same geometry, and `engine.test.js` asserts they agree to within 5% on
+every axis. That is the test that fails if anyone retunes the factors.
+
+The UI shows each car's volume in the units its maker published — litres for a Peugeot, cubic feet
+for a Chevrolet — which is both what you will recognise from the brochure and a visible cue that the
+two figures are not measured alike.
 
 ### The packing algorithm
 
@@ -151,6 +179,11 @@ These are deliberate, and the UI states each one where it applies rather than qu
 - **Curved shapes are bounded by prisms.** A cylinder is packed as the box that encloses it, which
   slightly under-reports how much you can really cram in.
 - **Most trunk dimensions are reconstructed, not measured.** See above.
+- **City cars are the least reliable class.** The width scaling deliberately holds cargo width nearly
+  constant, which is true from the C-segment upward but overstates it for A-segment cars like the
+  Fiat 500 and Kia Picanto. Their derived boots may be an inch or two wide.
+- **VDA corrections rest on a single calibration point.** They are the largest source of error for
+  European vehicles.
 - **Rear seats are assumed up**, in whatever configuration the published cargo figure assumes. Each
   vehicle carries a `cargoBasis` string saying which.
 - **The engine is synchronous**, with a hard time budget per request. Fine for the intended use;
@@ -168,10 +201,11 @@ src/trunk.js      parametric cavity, voxel grid, prefix sum, aperture test
 src/vehicles.js   vehicle lookup and geometry reconstruction
 src/packer.js     the placement search
 src/estimate.js   orchestration, verdict, suggestions
-data/vehicles.json  the whole database — corrections welcome
+data/vehicles.json  the whole database, 129 vehicles — corrections welcome
 server/index.js   dependency-free HTTP server, static files + JSON API
 public/           the interface; viewer.js is a from-scratch canvas renderer
-test/             53 tests over the engine
+test/engine.test.js  the estimator, the dataset and the geometry derivation
+test/viewer.test.js  orbit-control direction, projected through the real camera
 ```
 
 ## API
@@ -203,6 +237,11 @@ orientation, per-item explanations for anything that did not fit, and the trunk 
 ## Adding vehicles
 
 `data/vehicles.json` is the entire database. A new entry needs a make, model, generation year range,
-body style and published cargo volume; the geometry follows. If you have measured a car, add a
-`trunk` block with the real dimensions and `"source": "measured"` — that always wins over the
-reconstruction.
+body style and published cargo volume; the geometry follows.
+
+Give the volume in whatever unit its maker publishes: `cargoCuFt` for a North American figure, or
+`cargoLitres` plus `"volumeStandard": "vda"` for a European one. Getting that flag right matters more
+than it looks — see the section above.
+
+If you have measured a car, add a `trunk` block with the real dimensions and `"source": "measured"`.
+That always wins over the reconstruction.

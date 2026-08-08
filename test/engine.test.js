@@ -12,7 +12,18 @@ import {
   normaliseTrunk,
 } from '../src/trunk.js';
 import { pack } from '../src/packer.js';
-import { analyticVolume, findVehicle, scaleTemplate, trunkForVehicle, BODY_STYLE_TEMPLATES } from '../src/vehicles.js';
+import {
+  analyticVolume,
+  findVehicle,
+  findVehicleById,
+  loadVehicles,
+  scaleTemplate,
+  standardFactor,
+  trunkForVehicle,
+  vehicleCatalog,
+  BODY_STYLE_TEMPLATES,
+  LITRES_TO_CU_FT,
+} from '../src/vehicles.js';
 import { estimate, VERDICTS } from '../src/estimate.js';
 
 const plainBox = normaliseTrunk({
@@ -377,6 +388,116 @@ describe('vehicle geometry derivation', () => {
   it('falls back to the nearest generation for an unknown year', () => {
     const old = findVehicle({ make: 'Honda', model: 'Accord', year: 1998 });
     assert.ok(old, 'should still return something rather than nothing');
+  });
+});
+
+describe('European vehicles and the VDA volume standard', () => {
+  it('carries both litres and cubic feet for every vehicle', () => {
+    for (const vehicle of loadVehicles()) {
+      assert.ok(vehicle.cargoCuFt > 0, `${vehicle.id} has no cubic-feet figure`);
+      assert.ok(vehicle.cargoLitres > 0, `${vehicle.id} has no litre figure`);
+      const implied = vehicle.cargoLitres * LITRES_TO_CU_FT;
+      assert.ok(
+        Math.abs(implied - vehicle.cargoCuFt) / vehicle.cargoCuFt < 0.01,
+        `${vehicle.id}: litres and cubic feet disagree`,
+      );
+    }
+  });
+
+  it('lands a VDA hatchback on the same geometry as its SAE twin', () => {
+    // The Golf and the Fabia both have a 380 L boot. The Golf reaches the
+    // engine through the American 17.4 cu ft figure and the Fabia through the
+    // European 380 L one, so if the VDA correction is right they must converge.
+    // This is the single calibration point the correction is anchored on, and
+    // it is the test that fails if anyone retunes it.
+    const golf = trunkForVehicle(findVehicleById('volkswagen-golf-2015')).trunk;
+    const fabia = trunkForVehicle(findVehicleById('skoda-fabia-2021')).trunk;
+
+    for (const axis of ['depth', 'widthRear', 'widthFront', 'heightRear', 'heightFront']) {
+      const drift = Math.abs(golf[axis] - fabia[axis]) / golf[axis];
+      assert.ok(drift < 0.05, `${axis} drifted ${(drift * 100).toFixed(1)}% between the two routes`);
+    }
+  });
+
+  it('scales a VDA tailgate figure up, and leaves a VDA boot figure alone', () => {
+    // A tailgate figure is measured to the parcel shelf, a saloon boot is not.
+    assert.ok(standardFactor('vda', 'hatchback') > 1.2);
+    assert.ok(standardFactor('vda', 'wagon') > 1.1);
+    assert.equal(standardFactor('vda', 'sedan'), 1);
+    assert.equal(standardFactor('sae', 'hatchback'), 1);
+    assert.equal(standardFactor(undefined, 'hatchback'), 1);
+  });
+
+  it('would model a European hatchback too small without the correction', () => {
+    const fabia = findVehicleById('skoda-fabia-2021');
+    const corrected = trunkForVehicle(fabia).trunk;
+    const naive = trunkForVehicle({ ...fabia, volumeStandard: 'sae' }).trunk;
+    assert.ok(
+      corrected.depth > naive.depth * 1.1,
+      'the uncorrected cavity should be noticeably shallower',
+    );
+  });
+
+  it('covers the makes you actually get handed at a European rental desk', () => {
+    const makes = new Set(vehicleCatalog().map((entry) => entry.make));
+    for (const make of ['Škoda', 'Peugeot', 'Renault', 'Citroën', 'SEAT', 'Dacia', 'Fiat', 'Opel / Vauxhall']) {
+      assert.ok(makes.has(make), `missing ${make}`);
+    }
+  });
+
+  it('derives believable geometry for every vehicle in the dataset', () => {
+    for (const vehicle of loadVehicles()) {
+      const { trunk } = trunkForVehicle(vehicle);
+      const where = `${vehicle.make} ${vehicle.model}`;
+
+      assert.ok(trunk.depth > 8 && trunk.depth < 80, `${where}: depth ${trunk.depth}`);
+      assert.ok(trunk.widthRear > 24 && trunk.widthRear < 80, `${where}: rear width ${trunk.widthRear}`);
+      assert.ok(trunk.widthFront > 24 && trunk.widthFront < 80, `${where}: front width ${trunk.widthFront}`);
+      assert.ok(trunk.heightRear > 9 && trunk.heightRear < 48, `${where}: rear height ${trunk.heightRear}`);
+      assert.ok(trunk.heightFront >= trunk.heightRear, `${where}: ceiling slopes the wrong way`);
+      assert.ok(trunk.opening.width <= trunk.widthRear + 1, `${where}: opening wider than the boot`);
+
+      if (trunk.wheelWells) {
+        const clear = trunk.widthFront - 2 * trunk.wheelWells.width;
+        assert.ok(clear > 20, `${where}: only ${clear.toFixed(1)}" between the arches`);
+        assert.ok(trunk.wheelWells.yEnd <= trunk.depth + 0.5, `${where}: arches run past the bulkhead`);
+      }
+    }
+  });
+
+  it('ranks European cars sensibly against each other', () => {
+    const capacityOf = (id) => {
+      const { trunk } = trunkForVehicle(findVehicleById(id));
+      return trunk.depth * trunk.widthFront * trunk.heightFront;
+    };
+    assert.ok(capacityOf('skoda-octavia-combi-2020') > capacityOf('skoda-fabia-2021'));
+    assert.ok(capacityOf('skoda-fabia-2021') > capacityOf('fiat-500-2007'));
+    assert.ok(capacityOf('peugeot-3008-2016') > capacityOf('peugeot-208-2019'));
+  });
+
+  it('answers end to end for a European rental', () => {
+    const octavia = estimate({
+      vehicle: { id: 'skoda-octavia-combi-2020' },
+      items: [
+        { kind: 'suitcase', size: 28, quantity: 2 },
+        { kind: 'suitcase', size: 20, quantity: 2 },
+      ],
+    });
+    assert.equal(octavia.verdict, VERDICTS.FITS);
+    assert.equal(octavia.vehicle.make, 'Škoda');
+    assert.equal(octavia.vehicle.cargoLitres, 640);
+
+    // A 237 L boot behind a 5008's third row will not take three carry-ons.
+    const sevenSeater = estimate({
+      vehicle: { id: 'peugeot-5008-2017' },
+      items: [{ kind: 'suitcase', size: 20, quantity: 3 }],
+    });
+    assert.equal(sevenSeater.verdict, VERDICTS.NO_FIT);
+  });
+
+  it('finds European models by name', () => {
+    assert.ok(findVehicle({ make: 'Škoda', model: 'Karoq', year: 2022 }));
+    assert.ok(findVehicle({ make: 'Peugeot', model: '3008', year: 2020 }));
   });
 });
 
